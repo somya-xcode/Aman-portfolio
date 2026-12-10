@@ -1,0 +1,16 @@
+{
+  "name": "@aman/web",
+  "private": true,
+  "type": "module",
+  "scripts": { "dev": "vite", "build": "vite build" },
+  "dependencies": {
+    "@aman/content": "1.0.0",
+    "@fontsource-variable/onest": "^5.3.2",
+    "framer-motion": "^12.23.0",
+    "lucide-react": "^0.468.0",
+    "react": "^19.2.0",
+    "react-dom": "^19.2.0",
+    "react-router-dom": "^7.9.4"
+  },
+  "devDependencies": { "@vitejs/plugin-react": "^5.1.0", "vite": "^7.3.8" }
+}

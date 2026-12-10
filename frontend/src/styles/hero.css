@@ -1,0 +1,383 @@
+.hero {
+  background: var(--bg);
+}
+.hero-main {
+  display: grid;
+  grid-template-columns: 1fr 1fr;
+  align-items: center;
+  gap: clamp(24px, 4vw, 75px);
+  min-height: clamp(610px, 77svh, 845px);
+  padding: clamp(42px, 5.4vw, 85px) 0;
+}
+.hero-copy {
+  position: relative;
+  z-index: 1;
+}
+.hero-intro {
+  font-size: clamp(9px, 0.78vw, 12px);
+  letter-spacing: 0.065em;
+  gap: 8px;
+  color: #d1d0c5;
+}
+.hero-intro::before {
+  width: 7px;
+  height: 7px;
+  background: var(--accent);
+}
+.hero-intro > span {
+  color: #73756a;
+}
+.hero h1 {
+  font-size: clamp(69px, 7.65vw, 128px);
+  line-height: 0.92;
+  letter-spacing: -0.083em;
+  font-weight: 540;
+  margin: 23px 0 30px;
+}
+.hero h1 > span {
+  display: block;
+  animation: rise-in 0.6s var(--ease) backwards;
+}
+.hero h1 > span:nth-child(2) {
+  animation-delay: 0.06s;
+}
+@keyframes rise-in {
+  from {
+    opacity: 0;
+    transform: translateY(16px);
+  }
+}
+.period {
+  color: var(--accent);
+}
+.role-index {
+  width: min(100%, 365px);
+  position: relative;
+  margin: 0 0 27px 3px;
+  transform: rotate(-2deg);
+  isolation: isolate;
+}
+.role-index::before,
+.role-index::after {
+  content: '';
+  position: absolute;
+  inset: 4px -1px -4px 1px;
+  background: #c4bba7;
+  border-radius: 4px;
+  border: 1px solid #716d5e;
+  z-index: -1;
+}
+.role-index::before {
+  inset: 6px -3px -7px 3px;
+  background: #928a7b;
+  box-shadow: 3px 8px 0 #090a0755;
+}
+.role-sheet {
+  display: block;
+  background: #e8e2d2;
+  color: #28291f;
+  border-radius: 4px;
+  width: 100%;
+  padding: 14px 17px 10px;
+  text-align: left;
+  box-shadow: inset 0 0 1px #fff;
+}
+.binding {
+  position: absolute;
+  left: 8%;
+  right: 7%;
+  top: -7px;
+  height: 11px;
+  display: flex;
+  justify-content: space-between;
+  z-index: 1;
+  pointer-events: none;
+}
+.binding i {
+  width: 6px;
+  height: 12px;
+  border: 1.5px solid #afa993;
+  border-bottom-color: #645e52;
+  border-radius: 4px;
+  box-shadow: 1px 1px 1px #28271e55;
+}
+.sheet-meta {
+  display: flex;
+  justify-content: space-between;
+  font-size: 8px;
+  line-height: 1;
+  color: #5c594b;
+  letter-spacing: 0.12em;
+  margin-bottom: 5px;
+}
+.sheet-word {
+  display: block;
+  perspective: 400px;
+  font-size: clamp(24px, 2.35vw, 38px);
+  line-height: 1.1;
+  letter-spacing: -0.064em;
+  font-weight: 650;
+}
+.sheet-word > span {
+  display: inline-block;
+  transform-origin: center top;
+}
+.role-pause {
+  position: absolute;
+  bottom: 0;
+  right: 0;
+  width: 36px;
+  height: 36px;
+  color: #4e4e42;
+  display: grid;
+  place-items: center;
+}
+.role-sheet:hover .sheet-word {
+  color: #6f412c;
+}
+.hero-description {
+  font-size: clamp(15px, 1.2vw, 19px);
+  max-width: 45ch;
+  color: var(--muted);
+  line-height: 1.6;
+  margin-bottom: 25px;
+}
+.terminal-figure {
+  position: relative;
+  min-width: 0;
+  align-self: center;
+}
+.object-top,
+.terminal-figure figcaption {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 12px;
+}
+.object-top {
+  color: var(--soft);
+  font-size: 10px;
+  margin-bottom: 12px;
+}
+.object-top span:first-child {
+  color: #d9d7ca;
+  display: inline-flex;
+  align-items: center;
+  gap: 7px;
+}
+.object-top i {
+  display: inline-block;
+  width: 6px;
+  height: 6px;
+  border: 1px solid var(--accent);
+}
+.object-stage {
+  position: relative;
+  isolation: isolate;
+  background-image:
+    linear-gradient(#a8a58b0b 1px, transparent 1px),
+    linear-gradient(90deg, #a8a58b0b 1px, transparent 1px);
+  background-size: 36px 36px;
+}
+.object-stage::before,
+.object-stage::after {
+  content: '';
+  position: absolute;
+  left: 0;
+  right: 0;
+  height: 1px;
+  background: var(--line);
+  z-index: -1;
+}
+.object-stage::after {
+  bottom: 0;
+}
+.object-stage img {
+  display: block;
+  width: 100%;
+  height: auto;
+  mask-image: linear-gradient(90deg, transparent, #000 4%, #000 95%, transparent);
+}
+.cross {
+  position: absolute;
+  width: 11px;
+  height: 11px;
+  z-index: 1;
+  pointer-events: none;
+}
+.cross::before,
+.cross::after {
+  content: '';
+  position: absolute;
+  background: #9a9a83;
+}
+.cross::before {
+  left: 5px;
+  width: 1px;
+  height: 11px;
+}
+.cross::after {
+  top: 5px;
+  width: 11px;
+  height: 1px;
+}
+.c1,
+.c2 {
+  top: -5px;
+}
+.c3,
+.c4 {
+  bottom: -5px;
+}
+.c1,
+.c3 {
+  left: -5px;
+}
+.c2,
+.c4 {
+  right: -5px;
+}
+.terminal-figure figcaption {
+  margin-top: 17px;
+}
+.object-name {
+  font-size: 14px;
+  letter-spacing: -0.025em;
+  display: grid;
+  gap: 3px;
+}
+.object-name .mono {
+  font-size: 9px;
+  color: var(--soft);
+  letter-spacing: 0.08em;
+}
+.ability-link {
+  display: inline-flex;
+  align-items: center;
+  gap: 9px;
+  border: 1px solid #535448;
+  border-radius: 4px;
+  min-height: 40px;
+  padding: 0 13px;
+  font-size: 12px;
+}
+.ability-link svg:first-child {
+  color: var(--accent);
+}
+.ability-link:hover {
+  background: var(--panel);
+  border-color: var(--accent);
+}
+.hero-strip {
+  min-height: 60px;
+  border-top: 1px solid var(--line);
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  color: var(--muted);
+  font-size: 10px;
+}
+.hero-strip .location,
+.hero-strip a {
+  display: inline-flex;
+  align-items: center;
+  gap: 8px;
+}
+.hero-strip a {
+  min-height: 44px;
+}
+.hero-strip a:hover {
+  color: var(--accent);
+}
+@media (min-width: 1700px) {
+  .hero-main {
+    grid-template-columns: 1.05fr 1fr;
+  }
+}
+@media (max-width: 900px) and (min-width: 701px) {
+  .hero-main {
+    gap: 24px;
+    min-height: 560px;
+  }
+  .hero-intro {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 5px;
+  }
+  .role-index {
+    width: 90%;
+  }
+  .hero h1 {
+    font-size: clamp(68px, 8.8vw, 82px);
+  }
+  .hero .actions {
+    gap: 6px;
+  }
+  .hero .button {
+    padding: 0 14px;
+    gap: 8px;
+    font-size: 13px;
+  }
+  .object-top {
+    font-size: 8px;
+  }
+}
+@media (max-width: 700px) {
+  .hero-main {
+    grid-template-columns: 1fr;
+    gap: 41px;
+    min-height: 0;
+    padding: 45px 0 27px;
+  }
+  .hero-intro {
+    font-size: 9px;
+    gap: 6px;
+  }
+  .hero h1 {
+    font-size: clamp(72px, 15vw, 99px);
+    margin: 21px 0 27px;
+  }
+  .role-index {
+    width: min(84%, 340px);
+    margin-bottom: 22px;
+  }
+  .hero-description {
+    max-width: 46ch;
+    font-size: 15px;
+    margin-bottom: 20px;
+  }
+  .hero .button {
+    min-height: 46px;
+    padding: 0 17px;
+    gap: 12px;
+    font-size: 13px;
+  }
+  .terminal-figure {
+    width: min(100%, 490px);
+    justify-self: center;
+  }
+  .object-stage {
+    background-size: 28px 28px;
+  }
+  .object-stage img {
+    max-height: 390px;
+    object-fit: contain;
+  }
+  .object-top {
+    margin-bottom: 9px;
+  }
+  .terminal-figure figcaption {
+    margin-top: 12px;
+  }
+  .hero-strip {
+    min-height: 52px;
+    gap: 10px;
+    font-size: 9px;
+  }
+  .hero-strip .location {
+    display: none;
+  }
+  .sheet-word {
+    font-size: 27px;
+  }
+}

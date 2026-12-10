@@ -1,0 +1,55 @@
+.admin-page {
+  max-width: 900px;
+  padding: 25px 0 var(--space);
+}
+.admin-page label {
+  display: block;
+  font-size: 14px;
+  margin: 19px 0 8px;
+}
+.admin-page input,
+.admin-page select,
+.admin-page textarea {
+  border: 1px solid var(--line);
+  background: var(--panel);
+  color: var(--text);
+  border-radius: 4px;
+  padding: 12px;
+  width: 100%;
+  font-size: 16px;
+}
+.admin-login {
+  max-width: 420px;
+  margin-top: 30px;
+}
+.admin-login .button {
+  margin-top: 12px;
+}
+.admin-bar {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 12px;
+  border-block: 1px solid var(--line);
+  padding: 14px 0;
+  margin-top: 28px;
+}
+.admin-page p {
+  margin: 10px 0;
+  font-size: 14px;
+  line-height: 1.5;
+}
+.admin-page textarea {
+  min-height: 360px;
+  font: 13px/1.6 var(--mono);
+  margin-bottom: 18px;
+  resize: vertical;
+}
+.delete-check {
+  padding: 15px;
+  border: 1px solid var(--accent);
+  margin-top: 15px;
+}
+.delete-check button {
+  margin-right: 12px;
+}

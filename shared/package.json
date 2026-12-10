@@ -1,0 +1,7 @@
+{
+  "name": "@aman/content",
+  "version": "1.0.0",
+  "private": true,
+  "type": "module",
+  "exports": { "./portfolio": "./portfolio.js", "./inquiry": "./inquiry.js", "./metadata": "./metadata.js" }
+}
