@@ -4,6 +4,7 @@ import {
   ArrowDown,
   ArrowDownRight,
   ArrowUpRight,
+  Download,
   Layers2,
   MapPin,
   Pause,
@@ -78,7 +79,7 @@ export default function Hero({ openAbility }) {
         <div className="hero-main">
           <div className="hero-copy">
             <div className="eyebrow hero-intro">
-              Independent Developer <span>/</span> Creative Technologist
+              BCA Student <span>/</span> Full-stack Developer
             </div>
             <h1 id="hero-title">
               <span>Hi, I'm</span>{' '}
@@ -94,6 +95,9 @@ export default function Hero({ openAbility }) {
               </InquiryLink>
               <a href="#projects" className="button">
                 Explore My Work <ArrowDownRight />
+              </a>
+              <a href={profile.resumeUrl} className="text-link" download>
+                Download résumé (PDF) <Download />
               </a>
             </div>
           </div>

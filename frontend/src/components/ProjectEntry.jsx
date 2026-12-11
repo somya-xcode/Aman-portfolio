@@ -49,7 +49,10 @@ export function ProjectImage({ project, eager = false }) {
           loading={eager ? 'eager' : 'lazy'}
         />
       ) : (
-        <span className="blank-image mono">Image not supplied</span>
+        <span className="project-title-plate" aria-hidden="true">
+          <small className="mono">AJ / Project archive</small>
+          {project.title}
+        </span>
       )}
       {project.slug === 'studio-portfolio' && (
         <span className="plate-stamp mono">AJ / Browser study — 01</span>

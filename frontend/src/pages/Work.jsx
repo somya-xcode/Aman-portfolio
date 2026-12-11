@@ -193,9 +193,11 @@ export function ProjectDetail() {
           <p className="lead">{p.summary}</p>
           <Tags values={p.technologies} />
         </div>
-        <div className="detail-plate">
-          <ProjectImage project={p} eager />
-        </div>
+        {p.image && (
+          <div className="detail-plate">
+            <ProjectImage project={p} eager />
+          </div>
+        )}
         <div className="case-notes">
           <div>
             <span className="eyebrow">{p.placeholder ? 'Archive notes' : 'Case notes'}</span>

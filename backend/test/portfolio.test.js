@@ -4,6 +4,7 @@ import { randomUUID } from 'node:crypto';
 import { MongoMemoryServer } from 'mongodb-memory-server-core';
 import { SMTPServer } from 'smtp-server';
 import { inquiryOptions } from '@aman/content/inquiry';
+import { originalContent } from '@aman/content/portfolio';
 
 // Use a disposable database and a local SMTP receiver. No development or live records are touched.
 let db,
@@ -93,14 +94,31 @@ const request = (route, method = 'GET', body, headers = {}) =>
 const submit = (value, key = randomUUID()) =>
   request('/contact', 'POST', value, { 'Idempotency-Key': key });
 
-test('the public catalogue distinguishes supplied records from unfilled data', async () => {
+test('the public catalogue serves the résumé projects, skills and chronological milestones', async () => {
   const res = await request('/content');
   const { data } = await res.json();
   assert.equal(res.status, 200);
-  assert.equal(data.projects.filter((p) => !p.placeholder).length, 1);
-  assert.equal(data.skills.length, 6);
+  assert.deepEqual(
+    data.projects.filter((p) => !p.placeholder).map((p) => p.slug),
+    ['studio-portfolio', 'universal-database-system-interface', 'expense-tracker', 'weather-app']
+  );
+  assert.equal(
+    data.projects.find((p) => p.slug === 'weather-app').githubUrl,
+    'https://github.com/amangit2005/weather-app'
+  );
+  assert.deepEqual(data.skills.find((s) => s.slug === 'languages').tools, ['Python', 'Java']);
   assert.ok(data.skills.every((s) => s.level === null));
-  assert.ok(data.experiences.every((e) => e.placeholder && !e.startDate));
+  const published = data.experiences.filter((e) => !e.placeholder);
+  assert.deepEqual(
+    published.map((e) => e.startDate || e.endDate),
+    ['2022', '2024', '2026', '2027', '']
+  );
+  assert.equal(published.find((e) => e.slug === 'education').current, true);
+  assert.equal(published.find((e) => e.slug === 'achievements').responsibilities.length, 5);
+  const auth = { Authorization: `Bearer ${token}` };
+  for (const entry of published) {
+    assert.equal((await request(`/experiences/${entry.slug}`, 'PUT', entry, auth)).status, 200);
+  }
   assert.equal((await request('/contactMessages')).status, 404);
 });
 
@@ -198,4 +216,28 @@ test('the inquiry rate limit returns a structured retry response', async () => {
   assert.equal(response.status, 429);
   assert.ok(response.headers.get('retry-after'));
   assert.ok((await response.json()).error.message);
+});
+
+test('the résumé upgrade preserves edits and deletions on an existing starter installation', async () => {
+  const { projects, skills, experiences } = models.resources;
+  const setup = skills.db.collection('portfolioSetup');
+  await setup.deleteOne({ _id: 'aman-resume-v1' });
+  await setup.insertOne({ _id: 'starter-v1' });
+
+  const original = originalContent.skills.find((s) => s.slug === 'frontend');
+  await skills.collection.replaceOne({ slug: 'frontend' }, { ...original });
+  await skills.updateOne({ slug: 'languages' }, { $set: { tools: ['Kotlin'] } });
+  await experiences.deleteOne({ slug: 'education' });
+  await projects.deleteOne({ slug: 'weather-app' });
+
+  const { installPortfolioContent } = await import('../config/database.js');
+  await Promise.all([installPortfolioContent(), installPortfolioContent()]);
+  assert.ok((await skills.findOne({ slug: 'frontend' })).tools.includes('HTML'));
+  assert.deepEqual((await skills.findOne({ slug: 'languages' }).lean()).tools, ['Kotlin']);
+  assert.equal(await experiences.countDocuments({ slug: 'education' }), 0);
+  assert.equal(await projects.countDocuments({ slug: 'weather-app' }), 1);
+
+  await projects.deleteOne({ slug: 'weather-app' });
+  await installPortfolioContent();
+  assert.equal(await projects.countDocuments({ slug: 'weather-app' }), 0);
 });

@@ -1,7 +1,7 @@
 import mongoose from 'mongoose';
 import { mkdir } from 'node:fs/promises';
 import path from 'node:path';
-import { initialContent } from '@aman/content/portfolio';
+import { initialContent, originalContent } from '@aman/content/portfolio';
 import { resources, ContactMessage } from '../models/index.js';
 import { localDir, production } from './settings.js';
 
@@ -21,11 +21,24 @@ export async function connectDatabase() {
   }
   await mongoose.connect(uri, { serverSelectionTimeoutMS: 6500, bufferCommands: false });
   await Promise.all([...Object.values(resources), ContactMessage].map((m) => m.init()));
-  // Idempotent initial installation. Once marked, even deliberately empty collections stay empty.
+  await installPortfolioContent();
+}
+
+export async function installPortfolioContent() {
   const marker = mongoose.connection.collection('portfolioSetup');
-  if (!(await marker.findOne({ _id: 'starter-v1' }))) {
-    for (const [key, records] of Object.entries(initialContent)) {
-      for (const record of records) {
+  if (await marker.findOne({ _id: 'aman-resume-v1' })) return;
+  const upgrading = await marker.findOne({ _id: 'starter-v1' });
+  for (const [key, records] of Object.entries(initialContent)) {
+    for (const record of records) {
+      const original = upgrading && originalContent[key].find((item) => item.slug === record.slug);
+      if (original) {
+        // Match the entire old seed. An edited or deliberately deleted record stays as it is.
+        await resources[key].updateOne(
+          { ...original, updatedAt: { $exists: false } },
+          { $set: record },
+          { timestamps: false }
+        );
+      } else {
         await resources[key].updateOne(
           { slug: record.slug },
           { $setOnInsert: record },
@@ -33,13 +46,14 @@ export async function connectDatabase() {
         );
       }
     }
-    await marker.updateOne(
-      { _id: 'starter-v1' },
-      { $setOnInsert: { installedAt: new Date() } },
-      { upsert: true }
-    );
   }
+  await marker.updateOne(
+    { _id: 'aman-resume-v1' },
+    { $setOnInsert: { installedAt: new Date() } },
+    { upsert: true }
+  );
 }
+
 export async function closeDatabase() {
   await mongoose.disconnect();
   if (localServer) await localServer.stop({ doCleanup: false });

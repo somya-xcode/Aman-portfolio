@@ -24,9 +24,9 @@ const routeOrUrl = text(2000)
     }
   }, 'Use a single-slash site path or an HTTPS URL.')
   .default('');
-const month = z
+const yearOrMonth = z
   .string()
-  .regex(/^(?:\d{4}-(?:0[1-9]|1[0-2]))?$/)
+  .regex(/^(?:\d{4}(?:-(?:0[1-9]|1[0-2]))?)?$/, 'Use YYYY or YYYY-MM.')
   .default('');
 const base = { slug, order: z.number().int().min(0).max(99999).default(0) };
 const schemas = {
@@ -67,20 +67,24 @@ const schemas = {
       kind: z.enum(experienceKinds),
       role: optionalText(150),
       organization: optionalText(180),
-      startDate: month,
-      endDate: month,
+      startDate: yearOrMonth,
+      endDate: yearOrMonth,
       current: z.boolean().default(false),
       description: optionalText(3000),
       responsibilities: list(500),
       placeholder: z.boolean().default(false),
     })
     .refine(
-      (e) => e.placeholder || !!(e.role && e.startDate),
-      'A published entry needs a role and a starting month.'
+      (e) => e.placeholder || !!(e.role && (e.startDate || e.endDate || e.kind === 'Achievements')),
+      'A published entry needs a role and a date. Dates are optional for achievements.'
     )
     .refine(
-      (e) => !e.endDate || (!e.current && e.endDate >= e.startDate),
-      'Check the end month or current status.'
+      (e) => !e.endDate || !e.current || e.kind === 'Education',
+      'Only current education can have an expected end date.'
+    )
+    .refine(
+      (e) => !e.endDate || e.endDate >= e.startDate.slice(0, e.endDate.length),
+      'The end date must not precede the start date.'
     ),
 };
 export const contentRouter = Router();

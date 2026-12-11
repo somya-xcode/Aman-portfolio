@@ -2,6 +2,7 @@ import { useEffect, useId, useRef, useState } from 'react';
 import { Link } from 'react-router-dom';
 import { m as motion, useReducedMotion } from 'framer-motion';
 import { ArrowLeft, ArrowRight, Check, Send } from 'lucide-react';
+import { DirectContactLinks } from '../components/Frame';
 import {
   emptyInquiry,
   fieldLimits,
@@ -223,6 +224,9 @@ export default function Contact({ modal = false, onDone }) {
               Start a conversation<span className="period">.</span>
             </Heading>
             <p>Five short steps to put your idea on the desk.</p>
+            <address className="direct-contact" aria-label="Contact Aman directly">
+              <DirectContactLinks />
+            </address>
           </div>
           <div
             className="form-progress"

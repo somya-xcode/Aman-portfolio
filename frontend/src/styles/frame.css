@@ -263,6 +263,9 @@
 .footer a:hover {
   color: var(--accent);
 }
+.footer a[href^='mailto:'] {
+  overflow-wrap: anywhere;
+}
 .footer-grid .unlisted {
   gap: 8px;
   color: var(--muted);

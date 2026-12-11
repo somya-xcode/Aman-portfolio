@@ -1,9 +1,9 @@
 import { rooms } from './portfolio.js';
 
 const home = {
-  title: 'Aman Jain — Independent Developer',
+  title: 'Aman Jain — BCA Student & Developer',
   description:
-    'Aman Jain’s independent developer portfolio. Explore web, mobile and interface work, or start a project inquiry.',
+    'Explore Aman Jain’s web and database projects, his Appsquadz internship and his BCA studies. Download his résumé or get in touch.',
 };
 const pages = {
   '/projects': [

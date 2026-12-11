@@ -40,6 +40,22 @@
   color: var(--muted);
   margin: 27px 0;
 }
+.direct-contact {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 6px 16px;
+  margin-top: 12px;
+  font-size: 14px;
+  font-style: normal;
+  overflow-wrap: anywhere;
+}
+.direct-contact a {
+  text-decoration: underline;
+  text-underline-offset: 3px;
+}
+.direct-contact a:hover {
+  color: var(--accent);
+}
 .form-progress .mono {
   font-size: 9px;
   white-space: nowrap;

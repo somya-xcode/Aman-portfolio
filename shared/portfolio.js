@@ -1,14 +1,18 @@
+import { resumeExperiences, resumeProjects, resumeSkills } from './resume.js';
+
 // Public information only. Blank fields mean Aman has not supplied the information.
 export const profile = {
   name: 'Aman Jain',
   availability: 'Open to inquiries',
-  location: 'India / Remote',
+  location: 'Tikamgarh, Madhya Pradesh, India',
   introduction:
-    "I'm a developer passionate about building modern digital experiences, scalable applications and thoughtful user interfaces.",
-  email: '',
-  github: '',
-  linkedin: '',
+    'I’m a BCA student at Teerthankar Mahaveer University. At Appsquadz, I built web interfaces and connected enterprise databases with Java. I also work with Python and enjoy exploring machine learning and generative AI.',
+  email: 'amanjain9065@gmail.com',
+  phone: '+91 87708 52056',
+  github: 'https://github.com/amangit2005',
+  linkedin: 'https://www.linkedin.com/in/aman-jain-1497b9341/',
   instagram: '',
+  resumeUrl: '/Aman-Jain-Resume.pdf',
 };
 
 export const rooms = [
@@ -196,16 +200,37 @@ export const starterExperiences = experienceKinds.map((kind, i) => ({
 }));
 
 export function orderExperiences(entries) {
-  return [...entries].sort(
-    (a, b) =>
+  return [...entries].sort((a, b) => {
+    const dateA = a.startDate || a.endDate || '';
+    const dateB = b.startDate || b.endDate || '';
+    return (
       Number(a.placeholder) - Number(b.placeholder) ||
-      a.startDate.localeCompare(b.startDate) ||
+      Number(!dateA) - Number(!dateB) ||
+      dateA.localeCompare(dateB) ||
       a.order - b.order
-  );
+    );
+  });
 }
 
-export const initialContent = {
+// The original install is also the baseline for recognizing untouched records during upgrade.
+export const originalContent = {
   projects: starterProjects,
   skills: starterSkills,
   experiences: starterExperiences,
+};
+
+export const initialContent = {
+  projects: [
+    starterProjects[0],
+    ...resumeProjects,
+    ...starterProjects.slice(1).map((slot) => ({
+      ...slot,
+      order: slot.order + resumeProjects.length,
+    })),
+  ],
+  skills: resumeSkills,
+  experiences: [
+    ...resumeExperiences,
+    ...starterExperiences.filter((entry) => ['experience', 'freelance'].includes(entry.slug)),
+  ],
 };

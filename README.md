@@ -40,11 +40,11 @@ Open **http://127.0.0.1:5173**. Vite proxies `/api`, `/robots.txt` and `/sitemap
 
 ## Make it Aman’s
 
-`shared/portfolio.js` holds the public profile, room descriptions and **first-install** catalogue. Edit `profile` there for availability, GitHub, LinkedIn, optional Instagram and public email. Unlisted profiles are text; the email inquiry remains available without publishing an address. `AMAN_EMAIL` is a separate, private notification destination.
+`shared/portfolio.js` holds the public profile, contact links and room descriptions. The homepage and footer link to the supplied PDF at `frontend/public/Aman-Jain-Resume.pdf`. `AMAN_EMAIL` configures the inquiry notification inbox separately from the public email link.
 
-The one published build is **this portfolio**. Its preview is a screenshot of the working site, and its live link opens the site itself. The mobile and UI/UX records are explicitly labelled editable slots with original specimen illustrations. No external project, employer, qualification, date, achievement or proficiency score is attributed to Aman. A missing score is `null` (shown as “Unrated”); `0` is a valid supplied score.
+`shared/resume.js` contains Aman’s supplied projects, skills, education, Appsquadz internship and certifications. The mobile and UI/UX illustrations remain labelled archive slots. Skill scores are optional: `null` means “Unrated”; `0` is a valid supplied score.
 
-On first database initialization the starter records are inserted without replacing existing records. Subsequent restarts preserve edits and deletions. **Once initialized, use `/admin` or the management API** to change database content. Public profile and room copy are source configuration and require a rebuild in production.
+New databases start with this catalogue. Existing starter installations receive a one-time résumé update that fills untouched records and adds new entries, preserving administrator edits and deletions. Use `/admin` or the management API for subsequent database edits. Public profile changes require a rebuild in production.
 
 ### Optional content desk
 
@@ -95,7 +95,7 @@ For management, send `Authorization: Bearer <ADMIN_TOKEN>`. `{collection}` is re
 | --- | --- |
 | `projects` | Required: `slug`, `title`, `category` (one of the five room slugs), `summary`. Optional: `order`, `technologies` (string array), `image`, `imageAlt`, `liveUrl`, `githubUrl`, `caseStudyUrl`, `featured`, `placeholder`, `caseStudy` (array of notes with `heading`, `body`, and optional `image` and `imageAlt`). URLs accept HTTPS or a site-root path. |
 | `skills` | Required: `slug`, `name`. Optional: `level` (`null` or a supplied number from 0 to 100), `tools` (string array), `order`. |
-| `experiences` | `slug`, `kind` (`Education`, `Internships`, `Work experience`, `Freelance work`, `Achievements`), `role`, `organization`, `startDate`, `endDate`, `current`, `description`, `responsibilities` (string array), `placeholder`, `order`. A published entry needs a role and starting month (`YYYY-MM`). A current entry has no end month. Confirmed records are shown oldest first; empty chapters follow. |
+| `experiences` | `slug`, `kind` (`Education`, `Internships`, `Work experience`, `Freelance work`, `Achievements`), `role`, `organization`, `startDate`, `endDate`, `current`, `description`, `responsibilities` (string array), `placeholder`, `order`. Published entries need a role and a date (`YYYY` or `YYYY-MM`); achievements may be undated. An end date on current education is the expected graduation date. The timeline shows dated entries first, followed by undated achievements. |
 
 For screenshots, place a licensed image in `frontend/public/media/`, rebuild and set the record’s `image` to `/media/filename.webp`, or supply an HTTPS image URL. Add meaningful `imageAlt`. Live and GitHub buttons appear only when their URLs are supplied.
 

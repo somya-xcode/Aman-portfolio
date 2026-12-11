@@ -11,10 +11,20 @@ const dateFormat = new Intl.DateTimeFormat('en', {
   year: 'numeric',
   timeZone: 'UTC',
 });
-const date = (value) => (value ? dateFormat.format(new Date(`${value}-01T00:00:00Z`)) : '');
+function formatDate(value) {
+  if (!value || value.length === 4) return value;
+  return dateFormat.format(new Date(`${value}-01T00:00:00Z`));
+}
+function chapterMeta(entry) {
+  let end = formatDate(entry.endDate);
+  if (entry.current) end = end ? `Expected ${end}` : 'Present';
+  const dates = [formatDate(entry.startDate), end].filter(Boolean).join(' — ');
+  return [dates, entry.organization].filter(Boolean).join(' / ');
+}
 export default function Timeline({ page = false }) {
   const { experiences } = usePortfolio();
-  const entries = orderExperiences(experiences);
+  const published = experiences.filter((entry) => !entry.placeholder);
+  const entries = orderExperiences(published.length ? published : experiences);
   const [selection, setSelection] = useState('');
   const reduced = useReducedMotion();
   const index = Math.max(
@@ -74,10 +84,7 @@ export default function Timeline({ page = false }) {
                   </span>
                   <h3>{selected.role || selected.kind}</h3>
                   <div className="chapter-meta">
-                    {selected.startDate
-                      ? `${date(selected.startDate)}${selected.current ? ' — Present' : selected.endDate ? ` — ${date(selected.endDate)}` : ''}`
-                      : 'Dates not supplied'}{' '}
-                    <span>/</span> {selected.organization || 'Organization not listed'}
+                    {chapterMeta(selected)}
                   </div>
                   <p>
                     {selected.description ||

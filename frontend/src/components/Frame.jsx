@@ -50,6 +50,15 @@ export function Brand() {
     </Link>
   );
 }
+
+export function DirectContactLinks() {
+  return (
+    <>
+      {profile.email && <a href={`mailto:${profile.email}`}>{profile.email}</a>}
+      {profile.phone && <a href={`tel:${profile.phone.replace(/\s/g, '')}`}>{profile.phone}</a>}
+    </>
+  );
+}
 function NavItems({ close, numbered = false, section }) {
   const { pathname } = useLocation();
   const path = pathname.replace(/\/+$/, '') || '/';
@@ -177,7 +186,10 @@ export function Footer() {
         <div className="footer-grid">
           <div>
             <Brand />
-            <p>Independent developer building thoughtful digital experiences from India.</p>
+            <p>
+              BCA student and developer from {profile.location}, working with Java, Python and web
+              technologies.
+            </p>
             <span className="status-line mono">
               <i className="status-dot" />
               {profile.availability}
@@ -196,6 +208,9 @@ export function Footer() {
             <Link to="/">Home</Link>
             <Link to="/projects">Projects</Link>
             <Link to="/my-story">My Story</Link>
+            <a href={profile.resumeUrl} download>
+              Résumé (PDF) ↓
+            </a>
             <InquiryLink>Contact</InquiryLink>
           </div>
           <div>
@@ -211,11 +226,8 @@ export function Footer() {
                 </span>
               )
             )}
-            {profile.email ? (
-              <a href={`mailto:${profile.email}`}>Email ↗</a>
-            ) : (
-              <InquiryLink>Email via inquiry ↗</InquiryLink>
-            )}
+            <DirectContactLinks />
+            {!profile.email && <InquiryLink>Email via inquiry ↗</InquiryLink>}
             <span className="local">
               <Radio size={14} /> <LocalTime />
             </span>

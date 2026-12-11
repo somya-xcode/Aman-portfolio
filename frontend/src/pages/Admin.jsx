@@ -8,7 +8,7 @@ import './admin.css';
 const groups = Object.keys(initialContent);
 const examples = {
   projects: {
-    ...initialContent.projects[1],
+    ...initialContent.projects.find((project) => project.placeholder),
     slug: 'new-project',
     title: 'Untitled project',
     image: '',
@@ -16,7 +16,12 @@ const examples = {
     summary: 'Replace with a verified project description.',
   },
   skills: { slug: 'new-skill', name: 'New skill', level: null, tools: [], order: 10 },
-  experiences: { ...initialContent.experiences[0], slug: 'new-chapter', order: 10 },
+  experiences: {
+    ...initialContent.experiences.find((entry) => entry.placeholder),
+    kind: 'Education',
+    slug: 'new-chapter',
+    order: 10,
+  },
 };
 const serialize = (record) => JSON.stringify(record, null, 2);
 
