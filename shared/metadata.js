@@ -1,4 +1,4 @@
-import { rooms } from './portfolio.js';
+import { roomLabel, rooms } from './portfolio.js';
 
 const home = {
   title: 'Aman Jain — BCA Student & Developer',
@@ -8,7 +8,7 @@ const home = {
 const pages = {
   '/projects': [
     'Project archive',
-    'Browse development and design work by discipline, technology or title.',
+    'Browse Aman’s web and backend projects by discipline, technology or title.',
   ],
   '/my-story': [
     'My story',
@@ -32,7 +32,7 @@ export function metadata(path, projects = []) {
   const project = projects.find((p) => `/projects/${p.slug}` === path);
   const page =
     pages[path] ||
-    (room && [room.name, room.description]) ||
+    (room && [roomLabel(room), room.description]) ||
     (project && [project.title, project.summary]);
   return page
     ? {

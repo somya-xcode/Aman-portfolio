@@ -11,7 +11,7 @@ import {
   Play,
   Plus,
 } from 'lucide-react';
-import { profile, rooms } from '@aman/content/portfolio';
+import { activeRooms, profile } from '@aman/content/portfolio';
 import { InquiryLink } from '../components/Frame';
 import '../styles/hero.css';
 
@@ -22,7 +22,7 @@ function RoleIndex() {
   useEffect(() => {
     if (reduced || paused) return;
     const id = setInterval(() => {
-      if (!document.hidden) setIndex((i) => (i + 1) % rooms.length);
+      if (!document.hidden) setIndex((i) => (i + 1) % activeRooms.length);
     }, 4200);
     return () => clearInterval(id);
   }, [reduced, paused]);
@@ -38,12 +38,12 @@ function RoleIndex() {
         className="role-sheet"
         onClick={() => {
           setPaused(true);
-          setIndex((index + 1) % rooms.length);
+          setIndex((index + 1) % activeRooms.length);
         }}
       >
         <span className="sheet-meta mono">
           <span>Discipline index</span>
-          <span>0{index + 1} / 05</span>
+          <span>0{index + 1} / {String(activeRooms.length).padStart(2, '0')}</span>
         </span>
         <span className="sheet-word">
           <AnimatePresence mode="wait" initial={false}>
@@ -54,7 +54,7 @@ function RoleIndex() {
               exit={{ rotateX: reduced ? 0 : 46, opacity: 0.1 }}
               transition={{ duration: reduced ? 0 : 0.19 }}
             >
-              {rooms[index].role}
+              {activeRooms[index].role}
             </motion.span>
           </AnimatePresence>
         </span>

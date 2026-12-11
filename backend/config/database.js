@@ -1,7 +1,12 @@
 import mongoose from 'mongoose';
 import { mkdir } from 'node:fs/promises';
 import path from 'node:path';
-import { initialContent, originalContent } from '@aman/content/portfolio';
+import {
+  initialContent,
+  starterExperiences,
+  starterProjects,
+  starterSkills,
+} from '@aman/content/portfolio';
 import { resources, ContactMessage } from '../models/index.js';
 import { localDir, production } from './settings.js';
 
@@ -24,13 +29,16 @@ export async function connectDatabase() {
   await installPortfolioContent();
 }
 
-export async function installPortfolioContent() {
-  const marker = mongoose.connection.collection('portfolioSetup');
+async function installResume(marker) {
   if (await marker.findOne({ _id: 'aman-resume-v1' })) return;
   const upgrading = await marker.findOne({ _id: 'starter-v1' });
+  const originalRecords = { skills: starterSkills, experiences: starterExperiences };
   for (const [key, records] of Object.entries(initialContent)) {
     for (const record of records) {
-      const original = upgrading && originalContent[key].find((item) => item.slug === record.slug);
+      // The existing studio project gets a field-level update below; preserve edits and deletions.
+      if (upgrading && key === 'projects' && starterProjects.some((p) => p.slug === record.slug))
+        continue;
+      const original = upgrading && originalRecords[key]?.find((item) => item.slug === record.slug);
       if (original) {
         // Match the entire old seed. An edited or deliberately deleted record stays as it is.
         await resources[key].updateOne(
@@ -52,6 +60,37 @@ export async function installPortfolioContent() {
     { $setOnInsert: { installedAt: new Date() } },
     { upsert: true }
   );
+}
+
+export async function installPortfolioContent() {
+  const marker = mongoose.connection.collection('portfolioSetup');
+  await installResume(marker);
+  const version = { _id: 'web-backend-learning-v1' };
+  if (await marker.findOne(version)) return;
+
+  const studio = starterProjects.find((p) => p.slug === 'studio-portfolio');
+  const door = studio.caseStudy.find((note) => note.image === '/media/door-study.webp');
+  const skill = initialContent.skills.find((s) => s.slug === 'ai-ml');
+  const oldSummary =
+    'An interactive home for code and design. Five studio doors, a tactile ability card and a guided project inquiry.';
+  const oldAlt =
+    'The studio directory with the UI/UX door swung open, revealing its topics and entry link.';
+  await resources.projects.updateOne(
+    { slug: studio.slug, summary: oldSummary },
+    { $set: { summary: studio.summary } },
+    { timestamps: false }
+  );
+  await resources.projects.updateOne(
+    { slug: studio.slug, caseStudy: { $elemMatch: { image: door.image, imageAlt: oldAlt } } },
+    { $set: { 'caseStudy.$[note].imageAlt': door.imageAlt } },
+    { timestamps: false, arrayFilters: [{ 'note.image': door.image, 'note.imageAlt': oldAlt }] }
+  );
+  await resources.skills.updateOne(
+    { slug: skill.slug, status: { $exists: false } },
+    { $set: { status: skill.status } },
+    { timestamps: false }
+  );
+  await marker.updateOne(version, { $setOnInsert: { installedAt: new Date() } }, { upsert: true });
 }
 
 export async function closeDatabase() {

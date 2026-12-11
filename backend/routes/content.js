@@ -1,7 +1,7 @@
 import { Router } from 'express';
 import { z } from 'zod';
 import { experienceKinds, rooms, orderExperiences } from '@aman/content/portfolio';
-import { resources, publicFields, listRecords } from '../models/index.js';
+import { resources, publicFields, publicRecordFilter, listRecords } from '../models/index.js';
 import { adminOnly, fail, jsonOnly, limiter } from '../middleware/http.js';
 
 const text = (max) => z.string().trim().max(max);
@@ -59,6 +59,7 @@ const schemas = {
     ...base,
     name: text(100).min(1),
     level: z.number().min(0).max(100).nullable().default(null),
+    status: optionalText(60),
     tools: list(60),
   }),
   experiences: z
@@ -106,7 +107,9 @@ for (const [name, model] of Object.entries(resources)) {
     res.json({ data: name === 'experiences' ? orderExperiences(data) : data });
   });
   contentRouter.get(`${url}/:slug`, async (req, res) => {
-    const item = await model.findOne({ slug: req.params.slug }, publicFields).lean();
+    const item = await model
+      .findOne({ ...publicRecordFilter(name), slug: req.params.slug }, publicFields)
+      .lean();
     return item ? res.json({ data: item }) : fail(res, 404, 'Record not found.');
   });
   const save = async (req, res) => {

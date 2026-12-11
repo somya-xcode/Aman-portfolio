@@ -1,6 +1,6 @@
 import { Link, useParams, useSearchParams } from 'react-router-dom';
 import { ArrowLeft, ArrowUpRight, Search } from 'lucide-react';
-import { rooms } from '@aman/content/portfolio';
+import { roomLabel, rooms } from '@aman/content/portfolio';
 import { usePortfolio } from '../hooks/usePortfolio';
 import { ContactCTA, InquiryLink } from '../components/Frame';
 import ProjectEntry, { ProjectImage, ProjectResourceLinks, Tags } from '../components/ProjectEntry';
@@ -27,8 +27,8 @@ export function NotFound() {
 export function Projects() {
   const { projects } = usePortfolio();
   const [params, setParams] = useSearchParams();
-  const category = params.get('category') || '',
-    q = params.get('q') || '';
+  const category = rooms.find((room) => room.slug === params.get('category'))?.slug || '';
+  const q = params.get('q') || '';
   const update = (key, value) => {
     const next = new URLSearchParams(params);
     if (value) next.set(key, value);
@@ -53,8 +53,7 @@ export function Projects() {
             Project <em>archive.</em>
           </h1>
           <p className="lead">
-            A catalogue of builds and interface work. Published records and open archive slots are
-            marked individually.
+            Browse my web applications and backend projects by technology or discipline.
           </p>
         </div>
         <div className="archive-filters">
@@ -66,7 +65,7 @@ export function Projects() {
                 aria-pressed={category === r.slug}
                 onClick={() => update('category', r.slug)}
               >
-                {r.short}
+                {roomLabel(r, true)}
               </button>
             ))}
           </div>
@@ -111,13 +110,14 @@ export function Discipline() {
     room = rooms[i];
   if (!room) return <NotFound />;
   const list = projects.filter((p) => p.category === roomSlug);
+  const nextRoom = rooms[(i + 1) % rooms.length];
   return (
     <>
       <div className="wrap">
         <div className="page-intro intro-stack">
           <BackLink to="/#doors">Home / Back to the doors</BackLink>
           <span className="eyebrow">
-            Room 0{i + 1} / {room.code}
+            Room 0{i + 1} / {room.status || room.code}
           </span>
           <h1 className="display">
             {room.name}
@@ -126,7 +126,7 @@ export function Discipline() {
           <p className="lead">{room.description}</p>
         </div>
         <div className="room-index">
-          <span className="mono">Inside this room</span>
+          <span className="mono">{room.status ? 'What I’m learning' : 'Inside this room'}</span>
           <ul>
             {room.topics.map((t) => (
               <li key={t}>{t}</li>
@@ -137,7 +137,14 @@ export function Discipline() {
           {list.map((p, n) => (
             <ProjectEntry key={p.slug} project={p} number={n + 1} />
           ))}
-          {!list.length && (
+          {!list.length && room.status && (
+            <div className="empty-state">
+              <span className="eyebrow">Learning projects</span>
+              <h2>First project pending.</h2>
+              <p>I’ll add my first AI/ML project here when it’s ready to share.</p>
+            </div>
+          )}
+          {!list.length && !room.status && (
             <div className="empty-state">
               <span className="eyebrow">Open archive</span>
               <h2>No published records yet.</h2>
@@ -148,12 +155,12 @@ export function Discipline() {
             </div>
           )}
         </div>
-        <Link to={`/${rooms[(i + 1) % rooms.length].slug}`} className="next-room">
+        <Link to={`/${nextRoom.slug}`} className="next-room">
           <span className="mono">Next room</span>
-          {rooms[(i + 1) % rooms.length].name} <ArrowUpRight />
+          {roomLabel(nextRoom)} <ArrowUpRight />
         </Link>
       </div>
-      <ContactCTA />
+      {!room.status && <ContactCTA />}
     </>
   );
 }
@@ -184,7 +191,8 @@ export function ProjectDetail() {
         <div className="page-intro intro-stack">
           <BackLink to="/projects">Back to project archive</BackLink>
           <span className="eyebrow">
-            {p.placeholder ? 'Editable archive slot' : 'Project record'} / {room?.short}
+            {p.placeholder ? 'Editable archive slot' : 'Project record'} /{' '}
+            {room && roomLabel(room, true)}
           </span>
           <h1 className="display">
             {p.title}
@@ -231,7 +239,7 @@ export function ProjectDetail() {
         </div>
         <BackLink />
       </div>
-      <ContactCTA />
+      {!room?.status && <ContactCTA />}
     </>
   );
 }

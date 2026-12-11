@@ -11,6 +11,7 @@ export default function DoorWall() {
   const suppressClick = useRef(false);
   const [open, setOpen] = useState(null);
   const [edges, setEdges] = useState({ start: true, end: false });
+  const canScroll = !edges.start || !edges.end;
   useEffect(() => {
     const node = rail.current;
     const measure = () =>
@@ -36,7 +37,7 @@ export default function DoorWall() {
   };
   const startDrag = (e) => {
     suppressClick.current = false;
-    if (e.pointerType === 'mouse' && e.button === 0)
+    if (canScroll && e.pointerType === 'mouse' && e.button === 0)
       drag.current = { x: e.clientX, left: rail.current.scrollLeft };
   };
   const moveDrag = (e) => {
@@ -65,21 +66,21 @@ export default function DoorWall() {
           <div>
             <span className="eyebrow">01 / The studio directory</span>
             <h2 className="display" id="door-title">
-              One door <em>per skill.</em>
+              Inside <em>the studio.</em>
             </h2>
           </div>
           <p className="section-aside">
-            Five rooms, five disciplines. Pick a door and step inside the work.
+            Explore my web and backend projects, or open the learning room to see what I’m studying.
           </p>
         </Reveal>
         <div
           className="door-rail"
           ref={rail}
           role="region"
-          aria-label="Skill doors, use left or right arrow to scroll"
-          tabIndex={0}
+          aria-label={canScroll ? 'Studio doors, use left or right arrow to scroll' : 'Studio doors'}
+          tabIndex={canScroll ? 0 : undefined}
           onKeyDown={(e) => {
-            if (e.key === 'ArrowRight' || e.key === 'ArrowLeft') {
+            if (canScroll && (e.key === 'ArrowRight' || e.key === 'ArrowLeft')) {
               e.preventDefault();
               move(e.key === 'ArrowRight' ? 1 : -1);
             }
@@ -108,7 +109,7 @@ export default function DoorWall() {
               </div>
               <div className="portal">
                 <div className="room-inside" id={`inside-${room.slug}`} inert={open !== room.slug}>
-                  <span className="mono">Discipline 0{i + 1}</span>
+                  <span className="mono">{room.status || `Discipline 0${i + 1}`}</span>
                   <h3>{room.short} room</h3>
                   <ul>
                     {room.topics.slice(0, 3).map((t) => (
@@ -136,7 +137,7 @@ export default function DoorWall() {
                 >
                   <span className="door-skin" />
                   <span className="door-plaque">
-                    <b>Studio / 0{i + 1}</b>
+                    <b>{room.status || `Studio / 0${i + 1}`}</b>
                     {room.name}
                   </span>
                   <span className="handle" />
@@ -145,7 +146,10 @@ export default function DoorWall() {
                 </button>
               </div>
               <div className="room-caption">
-                <span>{room.name}</span>
+                <span>
+                  {room.name}
+                  {room.status && <small className="room-status">{room.status}</small>}
+                </span>
                 {open === room.slug ? (
                   <button
                     aria-label={`Close ${room.name} door`}
@@ -163,29 +167,31 @@ export default function DoorWall() {
             </article>
           ))}
         </div>
-        <div className="rail-tools">
-          <span className="mono">
-            <Grip size={15} /> Drag or swipe to explore
-          </span>
-          <div>
-            <button
-              className="round"
-              aria-label="Previous doors"
-              disabled={edges.start}
-              onClick={() => move(-1)}
-            >
-              <ArrowLeft />
-            </button>
-            <button
-              className="round"
-              aria-label="Next doors"
-              disabled={edges.end}
-              onClick={() => move(1)}
-            >
-              <ArrowRight />
-            </button>
+        {canScroll && (
+          <div className="rail-tools">
+            <span className="mono">
+              <Grip size={15} /> Drag or swipe to explore
+            </span>
+            <div>
+              <button
+                className="round"
+                aria-label="Previous doors"
+                disabled={edges.start}
+                onClick={() => move(-1)}
+              >
+                <ArrowLeft />
+              </button>
+              <button
+                className="round"
+                aria-label="Next doors"
+                disabled={edges.end}
+                onClick={() => move(1)}
+              >
+                <ArrowRight />
+              </button>
+            </div>
           </div>
-        </div>
+        )}
       </div>
     </section>
   );

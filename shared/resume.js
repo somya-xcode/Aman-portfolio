@@ -1,4 +1,6 @@
 // Public catalogue entries transcribed from Aman Jain's résumé.
+export const learningStatus = 'Currently learning';
+
 const project = {
   image: '',
   imageAlt: '',
@@ -64,7 +66,12 @@ export const resumeSkills = [
   { slug: 'backend', name: 'Backend Development', tools: ['Java Servlets', 'JSP', 'Apache Tomcat'] },
   { slug: 'languages', name: 'Programming Languages', tools: ['Python', 'Java'] },
   { slug: 'databases', name: 'Database Management', tools: ['SQL', 'JDBC'] },
-  { slug: 'ai-ml', name: 'AI/ML', tools: ['Machine Learning', 'Generative AI', 'Pandas'] },
+  {
+    slug: 'ai-ml',
+    name: 'AI/ML',
+    status: learningStatus,
+    tools: ['Machine Learning', 'Generative AI', 'Pandas'],
+  },
   {
     slug: 'tools',
     name: 'Tools and Technologies',

@@ -17,8 +17,10 @@
   scrollbar-color: #626255 transparent;
   padding: 0 2px 15px;
   min-width: 0;
-  cursor: grab;
   overscroll-behavior-x: contain;
+}
+.door-rail[tabindex='0'] {
+  cursor: grab;
 }
 .door-rail.dragging {
   scroll-snap-type: none;
@@ -28,7 +30,7 @@
   cursor: grabbing;
 }
 .room {
-  flex: 0 0 clamp(218px, 21.5vw, 330px);
+  flex: 1 0 clamp(218px, 21.5vw, 330px);
   min-width: 0;
   scroll-snap-align: start;
   user-select: none;
@@ -50,7 +52,7 @@
   isolation: isolate;
   position: relative;
   margin: 0 auto;
-  width: 80%;
+  width: min(80%, 285px);
   aspect-ratio: 0.61;
   border-radius: 50% 50% 2px 2px / 30% 30% 2px 2px;
   border: 5px solid #56574c;
@@ -220,6 +222,11 @@
 }
 .room-caption > span:last-child:not(:first-child) {
   color: var(--accent);
+}
+.room-status {
+  display: block;
+  color: var(--muted);
+  font-size: 11px;
 }
 .room-caption button {
   min-width: 40px;

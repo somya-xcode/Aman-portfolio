@@ -1,6 +1,6 @@
 # Aman Jain — Independent Developer Portfolio
 
-A dark, editorial portfolio built around an original studio terminal, a spiral-bound discipline index and five interactive doors. The site includes a project archive, individual case studies, a chronological story index, a two-sided ability card and a five-step hiring inquiry.
+A dark, editorial portfolio built around an original studio terminal, a spiral-bound role index and interactive doors for Web Development, Backend Development and a separate AI/ML learning room. The site includes a project archive, individual case studies, a chronological story index, a two-sided ability card and a five-step hiring inquiry.
 
 ## Run locally
 
@@ -30,8 +30,8 @@ Open **http://127.0.0.1:5173**. Vite proxies `/api`, `/robots.txt` and `/sitemap
 | Route | Experience |
 | --- | --- |
 | `/` or `/home` | Introduction, studio doors, featured work, timeline, skill card and hiring CTA |
-| `/web-development`, `/app-development`, `/ui-ux-design` | Individual discipline pages with project previews |
-| `/backend-development`, `/ai-machine-learning` | Additional rooms accessible from the door wall |
+| `/web-development`, `/backend-development` | Active disciplines with project previews |
+| `/ai-machine-learning` | Currently learning: study topics and pending project work |
 | `/projects` | Searchable archive with shareable `?category=` and `?q=` filters |
 | `/projects/:slug` | Screenshots, technologies, case notes and supplied external links |
 | `/my-story` | Chronological education, internship, employment, freelance and achievement entries |
@@ -42,7 +42,7 @@ Open **http://127.0.0.1:5173**. Vite proxies `/api`, `/robots.txt` and `/sitemap
 
 `shared/portfolio.js` holds the public profile, contact links and room descriptions. The homepage and footer link to the supplied PDF at `frontend/public/Aman-Jain-Resume.pdf`. `AMAN_EMAIL` configures the inquiry notification inbox separately from the public email link.
 
-`shared/resume.js` contains Aman’s supplied projects, skills, education, Appsquadz internship and certifications. The mobile and UI/UX illustrations remain labelled archive slots. Skill scores are optional: `null` means “Unrated”; `0` is a valid supplied score.
+`shared/resume.js` contains Aman’s supplied projects, skills, education, Appsquadz internship and certifications. AI/ML is marked “Currently learning”; hiring inquiries offer web and backend development. Projects in retired categories are excluded from the public catalogue and sitemap.
 
 New databases start with this catalogue. Existing starter installations receive a one-time résumé update that fills untouched records and adds new entries, preserving administrator edits and deletions. Use `/admin` or the management API for subsequent database edits. Public profile changes require a rebuild in production.
 
@@ -59,7 +59,7 @@ The token is held only in memory in the unlocked tab. It is never included in a 
 The desktop and mobile versions of [the reference portfolio](https://therishithakor.com/) informed the type-led hero, tactile role index, arched-door navigation, reversible ability card, editorial project spreads, timeline and guided contact flow. This implementation uses original components and imagery.
 
 - **Visual system:** warm charcoal, ivory paper, oxidized door colours and an orange accent. Locally served Onest provides the main typeface, with a system serif for editorial emphasis and monospace figure captions. Base typography, spacing, focus styles and colours are in `frontend/src/styles/base.css`.
-- **Artwork:** the AJ computer, keyboard and mouse were modeled for this portfolio and rendered to responsive WebP stills. The browser does not load a 3D engine. Doors and card depth use CSS perspective; the two archive specimens are original SVGs. The Onest OFL licence is included at `/onest-license.txt`.
+- **Artwork:** the AJ computer, keyboard and mouse were modeled for this portfolio and rendered to responsive WebP stills. The browser does not load a 3D engine. Doors and card depth use CSS perspective. The Onest OFL licence is included at `/onest-license.txt`.
 - **Motion and input:** React Router navigation, Framer Motion reveals, hinged doors, pointer tilt, touch scrolling, manual carousel controls, pauseable role rotation, native modal focus containment and Escape dismissal. Reduced-motion preferences suppress animated travel and autoplay.
 - **Delivery:** the public archive is backed by MongoDB. The frontend can render the clearly labelled starter catalogue if opened without the API; inquiries require a successful server acknowledgment. Public assets and the font are local. Contact, management and archive views are code-split.
 
@@ -93,8 +93,8 @@ For management, send `Authorization: Bearer <ADMIN_TOKEN>`. `{collection}` is re
 
 | Collection | Fields |
 | --- | --- |
-| `projects` | Required: `slug`, `title`, `category` (one of the five room slugs), `summary`. Optional: `order`, `technologies` (string array), `image`, `imageAlt`, `liveUrl`, `githubUrl`, `caseStudyUrl`, `featured`, `placeholder`, `caseStudy` (array of notes with `heading`, `body`, and optional `image` and `imageAlt`). URLs accept HTTPS or a site-root path. |
-| `skills` | Required: `slug`, `name`. Optional: `level` (`null` or a supplied number from 0 to 100), `tools` (string array), `order`. |
+| `projects` | Required: `slug`, `title`, `category` (a current room slug), `summary`. Optional: `order`, `technologies` (string array), `image`, `imageAlt`, `liveUrl`, `githubUrl`, `caseStudyUrl`, `featured`, `placeholder`, `caseStudy` (array of notes with `heading`, `body`, and optional `image` and `imageAlt`). URLs accept HTTPS or a site-root path. |
+| `skills` | Required: `slug`, `name`. Optional: `level` (`null` or a supplied number from 0 to 100), `status` (e.g. “Currently learning”, shown in place of a rating), `tools` (string array), `order`. |
 | `experiences` | `slug`, `kind` (`Education`, `Internships`, `Work experience`, `Freelance work`, `Achievements`), `role`, `organization`, `startDate`, `endDate`, `current`, `description`, `responsibilities` (string array), `placeholder`, `order`. Published entries need a role and a date (`YYYY` or `YYYY-MM`); achievements may be undated. An end date on current education is the expected graduation date. The timeline shows dated entries first, followed by undated achievements. |
 
 For screenshots, place a licensed image in `frontend/public/media/`, rebuild and set the record’s `image` to `/media/filename.webp`, or supply an HTTPS image URL. Add meaningful `imageAlt`. Live and GitHub buttons appear only when their URLs are supplied.

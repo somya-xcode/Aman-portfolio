@@ -1,12 +1,5 @@
 export const inquiryOptions = {
-  requirement: [
-    'Website or web application',
-    'Mobile application',
-    'UI/UX design',
-    'Backend development',
-    'AI/ML project',
-    'Other',
-  ],
+  requirement: ['Website or web application', 'Backend development', 'Other'],
   budget: ['Under ₹10,000', '₹10,000–₹25,000', '₹25,000–₹50,000', '₹50,000+', 'Not decided'],
   timeline: ['Immediately', 'Within one month', '1–3 months', 'Flexible'],
 };

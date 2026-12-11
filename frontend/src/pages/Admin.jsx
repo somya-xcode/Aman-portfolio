@@ -8,12 +8,20 @@ import './admin.css';
 const groups = Object.keys(initialContent);
 const examples = {
   projects: {
-    ...initialContent.projects.find((project) => project.placeholder),
     slug: 'new-project',
     title: 'Untitled project',
+    category: 'web-development',
+    summary: 'Replace with a verified project description.',
+    order: 10,
+    technologies: [],
     image: '',
     imageAlt: '',
-    summary: 'Replace with a verified project description.',
+    liveUrl: '',
+    githubUrl: '',
+    caseStudyUrl: '',
+    placeholder: true,
+    featured: false,
+    caseStudy: [],
   },
   skills: { slug: 'new-skill', name: 'New skill', level: null, tools: [], order: 10 },
   experiences: {

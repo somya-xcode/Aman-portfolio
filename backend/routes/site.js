@@ -3,7 +3,7 @@ import { readFile } from 'node:fs/promises';
 import path from 'node:path';
 import { rooms } from '@aman/content/portfolio';
 import { metadata } from '@aman/content/metadata';
-import { resources } from '../models/index.js';
+import { publicRecordFilter, resources } from '../models/index.js';
 import { origin, root } from '../config/settings.js';
 
 export const siteRouter = Router();
@@ -21,7 +21,9 @@ siteRouter.get('/robots.txt', (_req, res) =>
     )
 );
 siteRouter.get('/sitemap.xml', async (_req, res) => {
-  const projects = await resources.projects.find({ placeholder: false }, 'slug').lean();
+  const projects = await resources.projects
+    .find({ ...publicRecordFilter('projects'), placeholder: false }, 'slug')
+    .lean();
   const paths = [
     '/',
     '/projects',
@@ -56,7 +58,7 @@ siteRouter.get(/.*/, async (req, res) => {
   const project =
     projectSlug &&
     (await resources.projects
-      .findOne({ slug: projectSlug }, 'slug title summary placeholder')
+      .findOne({ ...publicRecordFilter('projects'), slug: projectSlug }, 'slug title summary placeholder')
       .lean());
   const info = metadata(req.path, project ? [project] : []);
   let html;

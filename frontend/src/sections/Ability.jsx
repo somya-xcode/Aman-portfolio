@@ -80,7 +80,7 @@ export function AbilityCard() {
                   {skill.name}
                   {skill.tools.length > 0 && <small>{skill.tools.join(' · ')}</small>}
                 </span>
-                <b>{skill.level == null ? 'Unrated' : `${skill.level}%`}</b>
+                <b>{skill.status || (skill.level == null ? 'Unrated' : `${skill.level}%`)}</b>
               </span>
             ))}
           </span>

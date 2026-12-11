@@ -1,7 +1,7 @@
 import { useEffect, useState } from 'react';
 import { Link, useLocation } from 'react-router-dom';
 import { ArrowUp, ArrowUpRight, Menu, Radio } from 'lucide-react';
-import { navigation, profile, rooms } from '@aman/content/portfolio';
+import { navigation, profile, roomLabel, rooms } from '@aman/content/portfolio';
 import Dialog from './Dialog';
 import '../styles/frame.css';
 
@@ -199,7 +199,7 @@ export function Footer() {
             <h2 className="mono">Disciplines</h2>
             {rooms.map((room) => (
               <Link key={room.slug} to={`/${room.slug}`}>
-                {room.name}
+                {roomLabel(room)}
               </Link>
             ))}
           </div>

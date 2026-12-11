@@ -1,6 +1,6 @@
 import { Link } from 'react-router-dom';
 import { ArrowUpRight } from 'lucide-react';
-import { rooms } from '@aman/content/portfolio';
+import { roomLabel, rooms } from '@aman/content/portfolio';
 import Reveal from './Reveal';
 import '../styles/projects.css';
 
@@ -74,7 +74,7 @@ export default function ProjectEntry({ project, number }) {
         </Link>
         <div className="project-copy">
           <span className="mono project-index">
-            No. {String(number).padStart(2, '0')} / {room?.name}
+            No. {String(number).padStart(2, '0')} / {room && roomLabel(room)}
           </span>
           <span className="record-label">
             {project.placeholder ? 'Open archive slot' : 'Project record'}

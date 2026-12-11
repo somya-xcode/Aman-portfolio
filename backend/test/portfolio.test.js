@@ -3,8 +3,9 @@ import assert from 'node:assert/strict';
 import { randomUUID } from 'node:crypto';
 import { MongoMemoryServer } from 'mongodb-memory-server-core';
 import { SMTPServer } from 'smtp-server';
-import { inquiryOptions } from '@aman/content/inquiry';
-import { originalContent } from '@aman/content/portfolio';
+import { inquiryOptions, validateInquiry } from '@aman/content/inquiry';
+import { activeRooms, initialContent, starterSkills } from '@aman/content/portfolio';
+import { metadata } from '@aman/content/metadata';
 
 // Use a disposable database and a local SMTP receiver. No development or live records are touched.
 let db,
@@ -99,7 +100,7 @@ test('the public catalogue serves the résumé projects, skills and chronologica
   const { data } = await res.json();
   assert.equal(res.status, 200);
   assert.deepEqual(
-    data.projects.filter((p) => !p.placeholder).map((p) => p.slug),
+    data.projects.map((p) => p.slug),
     ['studio-portfolio', 'universal-database-system-interface', 'expense-tracker', 'weather-app']
   );
   assert.equal(
@@ -107,6 +108,7 @@ test('the public catalogue serves the résumé projects, skills and chronologica
     'https://github.com/amangit2005/weather-app'
   );
   assert.deepEqual(data.skills.find((s) => s.slug === 'languages').tools, ['Python', 'Java']);
+  assert.equal(data.skills.find((s) => s.slug === 'ai-ml').status, 'Currently learning');
   assert.ok(data.skills.every((s) => s.level === null));
   const published = data.experiences.filter((e) => !e.placeholder);
   assert.deepEqual(
@@ -224,7 +226,7 @@ test('the résumé upgrade preserves edits and deletions on an existing starter 
   await setup.deleteOne({ _id: 'aman-resume-v1' });
   await setup.insertOne({ _id: 'starter-v1' });
 
-  const original = originalContent.skills.find((s) => s.slug === 'frontend');
+  const original = starterSkills.find((s) => s.slug === 'frontend');
   await skills.collection.replaceOne({ slug: 'frontend' }, { ...original });
   await skills.updateOne({ slug: 'languages' }, { $set: { tools: ['Kotlin'] } });
   await experiences.deleteOne({ slug: 'education' });
@@ -240,4 +242,51 @@ test('the résumé upgrade preserves edits and deletions on an existing starter 
   await projects.deleteOne({ slug: 'weather-app' });
   await installPortfolioContent();
   assert.equal(await projects.countDocuments({ slug: 'weather-app' }), 0);
+});
+
+test('retired disciplines stay out of public reads and AI/ML is learning-only', async () => {
+  const { projects } = models.resources;
+  for (const category of ['app-development', 'ui-ux-design']) {
+    const slug = `previous-${category}`;
+    await projects.create({ slug, title: 'Previous project', category, placeholder: false });
+    assert.equal((await request(`/projects/${slug}`)).status, 404);
+    assert.ok(metadata(`/${category}`).notFound);
+  }
+  const catalogue = (await (await request('/content')).json()).data;
+  const list = (await (await request('/projects')).json()).data;
+  const sitemap = await (await fetch(new URL('/sitemap.xml', base))).text();
+  for (const source of [initialContent.projects, catalogue.projects, list]) {
+    assert.ok(source.every((p) => ['web-development', 'backend-development'].includes(p.category)));
+  }
+  assert.doesNotMatch(sitemap, /app-development|ui-ux-design/);
+  assert.match(sitemap, /ai-machine-learning/);
+  assert.match(metadata('/ai-machine-learning').title, /Currently learning/);
+  assert.deepEqual(activeRooms.map((r) => r.role), ['Web Developer', 'Backend Developer']);
+  for (const requirement of ['Mobile application', 'UI/UX design', 'AI/ML project']) {
+    assert.ok(validateInquiry({ requirement }, ['requirement']).errors.requirement);
+  }
+});
+
+test('the learning update corrects old studio copy and keeps administrator edits', async () => {
+  const { projects, skills } = models.resources;
+  const studio = initialContent.projects.find((p) => p.slug === 'studio-portfolio');
+  const door = studio.caseStudy.find((note) => note.image === '/media/door-study.webp');
+  await skills.db.collection('portfolioSetup').deleteOne({ _id: 'web-backend-learning-v1' });
+  await projects.updateOne({ slug: studio.slug, 'caseStudy.image': door.image }, {
+    $set: {
+      title: 'My custom studio title',
+      summary: 'An interactive home for code and design. Five studio doors, a tactile ability card and a guided project inquiry.',
+      'caseStudy.$.imageAlt': 'The studio directory with the UI/UX door swung open, revealing its topics and entry link.',
+    },
+  });
+  await skills.updateOne({ slug: 'ai-ml' }, { $unset: { status: 1 }, $set: { tools: ['Python'] } });
+  const { installPortfolioContent } = await import('../config/database.js');
+  await Promise.all([installPortfolioContent(), installPortfolioContent()]);
+  const updated = await projects.findOne({ slug: studio.slug }).lean();
+  assert.equal(updated.title, 'My custom studio title');
+  assert.equal(updated.summary, studio.summary);
+  assert.equal(updated.caseStudy.find((n) => n.image === door.image).imageAlt, door.imageAlt);
+  const skill = await skills.findOne({ slug: 'ai-ml' }).lean();
+  assert.deepEqual(skill.tools, ['Python']);
+  assert.equal(skill.status, 'Currently learning');
 });

@@ -1,4 +1,5 @@
 import mongoose from 'mongoose';
+import { rooms } from '@aman/content/portfolio';
 
 const { Schema, model } = mongoose;
 const base = {
@@ -34,6 +35,7 @@ const skillSchema = new Schema(
     ...base,
     name: String,
     level: { type: Number, min: 0, max: 100, default: null },
+    status: String,
     tools: [String],
   },
   options
@@ -87,6 +89,13 @@ messageSchema.index({ 'notification.status': 1, 'notification.nextAttemptAt': 1 
 export const ContactMessage = model('ContactMessage', messageSchema, 'contactMessages');
 
 export const publicFields = '-_id -createdAt -updatedAt';
+const categories = rooms.map((room) => room.slug);
+export function publicRecordFilter(collection) {
+  return collection === 'projects' ? { category: { $in: categories } } : {};
+}
 export function listRecords(collection) {
-  return resources[collection].find({}, publicFields).sort({ order: 1, slug: 1 }).lean();
+  return resources[collection]
+    .find(publicRecordFilter(collection), publicFields)
+    .sort({ order: 1, slug: 1 })
+    .lean();
 }
