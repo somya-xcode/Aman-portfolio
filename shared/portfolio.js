@@ -6,7 +6,7 @@ export const profile = {
   availability: 'Open to inquiries',
   location: 'Tikamgarh, Madhya Pradesh, India',
   introduction:
-    'I’m a BCA student at Teerthankar Mahaveer University. At Appsquadz, I built web interfaces and connected enterprise databases with Java. I also work with Python and enjoy exploring machine learning and generative AI.',
+    'I’m an aspiring software developer with hands-on experience building web applications and integrating enterprise databases. I work with Java, SQL, JavaScript, and Python. I’m exploring artificial intelligence, especially machine learning and generative AI, while sharpening my problem-solving and software development skills.',
   email: 'amanjain9065@gmail.com',
   phone: '+91 87708 52056',
   github: 'https://github.com/amangit2005',
